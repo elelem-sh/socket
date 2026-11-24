@@ -10,3 +10,4 @@ require "uri"
 # from code inside Elelem, such as elelem-skills.
 require_relative "node/version"
 require_relative "node/location"
+require_relative "node/token"
