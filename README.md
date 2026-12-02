@@ -1,40 +1,33 @@
 # elelem-socket
 
-A provider plugin for [elelem](https://elelem.sh) that talks to a local
-[elelem-node](https://github.com/elelem-sh/node) over its Unix socket.
-It hands a small Unix-socket client to the provider in
-[elelem-openai](https://github.com/elelem-sh/openai), unchanged.
+A plugin for [elelem](https://elelem.sh) that serves a session on a Unix
+socket, so you can leave it running and talk to it from another terminal,
+an editor or a script.
 
 ## Install
 
 ```sh
 gem install elelem-socket
+mkdir -p ~/.agents/plugins
+echo 'require "elelem/socket"' > ~/.agents/plugins/socket.rb
 ```
 
 ## Use
 
 ```sh
-elelem-node serve -m qwen3-4b
-elelem -p socket
+elelem --sock /tmp/elelem.sock
+elelem --sock /tmp/elelem.sock "what changed?"
 ```
 
-* `ELELEM_NODE_SOCKET`: the node's socket. By default it is where the node
-  listens by default: `$XDG_RUNTIME_DIR/elelem/node.sock`, or
-  `$XDG_STATE_HOME/elelem/node.sock`, or `~/.local/state/elelem/node.sock`
-* `ELELEM_NODE_MODEL`: the model, when `--model` is not given
+With no prompt, `--sock PATH` serves the session there. With a prompt, it
+asks the session there and prints the reply.
 
-With no model set, elelem asks the node which model it serves. A variable
-that is set but empty counts as unset.
+One client at a time talks to the session; another is told `busy`. The
+conversation carries over between clients, and a client that hangs up
+mid-turn can reconnect once the turn ends.
 
-The node keeps a token in `node.token`, beside its socket. elelem sends it
-as a bearer token, and reads it again once if the node refuses it, since a
-node that restarts has a new one. With no `node.token`, elelem sends no
-token, which is what a node that writes none expects.
-
-elelem refuses a socket in a directory that is not your own with mode
-0700, and a token that is not a file of your own with mode 0600 or less.
-
-When no node is listening, elelem stops and says how to start one.
+Connecting gives the powers of a shell, so the socket is open to its owner
+alone (mode 0600), and it is removed when the session ends.
 
 ## Development
 
@@ -42,12 +35,6 @@ When no node is listening, elelem stops and says how to start one.
 bin/setup
 bin/test
 bin/lint
-```
-
-To run the tests against a real node too:
-
-```sh
-ELELEM_NODE_PATH=path/to/elelem-node ELELEM_NODE_TEST_MODEL=path/to/stories260K.gguf bin/test
 ```
 
 ## License
