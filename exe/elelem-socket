@@ -1,0 +1,9 @@
+#!/usr/bin/env -S ruby -W0
+# frozen_string_literal: true
+
+require "elelem/socket"
+require "elelem/cli"
+
+abort "Usage: elelem-socket PATH [options] [prompt]" if ARGV.empty? || ARGV.first.start_with?("-")
+
+Elelem::CLI.new(["--sock", *ARGV]).run

@@ -18,7 +18,9 @@ Gem::Specification.new do |spec|
   spec.metadata["source_code_uri"] = "https://github.com/elelem-sh/socket"
   spec.metadata["rubygems_mfa_required"] = "true"
 
-  spec.files = Dir["LICENSE.txt", "lib/**/*.rb"]
+  spec.files = Dir["LICENSE.txt", "lib/**/*.rb", "exe/*"]
+  spec.bindir = "exe"
+  spec.executables = ["elelem-socket"]
   spec.require_paths = ["lib"]
 
   spec.add_dependency "elelem", ">= 0.20", "< 1"

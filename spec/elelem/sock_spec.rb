@@ -42,6 +42,17 @@ RSpec.describe Elelem::Sock, if: !Gem.win_platform? do
       .to output(/\Aelelem v.*^hi$.*exit 0/m).to_stdout
   end
 
+  it "serves the session with elelem-socket PATH, a shim for elelem --sock PATH" do
+    exe = File.expand_path("../../exe/elelem-socket", __dir__)
+    pid = spawn(RbConfig.ruby, "-I", File.expand_path("../../lib", __dir__), exe, @path, "-p", "demo",
+                in: File::NULL, out: File::NULL)
+    sleep 0.01 until File.socket?(@path)
+
+    expect(ask("echo hi")).to match(/^hi$/)
+  ensure
+    Process.kill("TERM", pid) && Process.wait(pid)
+  end
+
   it "binds a socket that only its owner can use, and removes it on exit" do
     serve
 
