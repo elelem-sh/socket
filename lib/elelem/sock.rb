@@ -10,18 +10,19 @@ module Elelem
     def self.run(path, args, **) = args.empty? ? serve(path, **) : tell(path, args.join(" "))
 
     def self.serve(path, provider: "default", provider_options: {}, **)
-      stream = Config.wrap(sock = new(path))
+      sock = new(path)
+      stream = Config.wrap(sock)
       session = Elelem.build(input: SockInput.new(stream:), output: Output.new(stream:),
                              provider:, provider_options:, **)
       repl = Repl.new(session, provider:, model: provider_options[:model])
       sock.each_client { repl.run }
     end
 
-    def self.tell(path, prompt, out: $stdout)
+    def self.tell(path, prompt)
       UNIXSocket.open(path) do |socket|
         socket.puts prompt
         socket.close_write
-        IO.copy_stream(socket, out)
+        IO.copy_stream(socket, $stdout)
       end
     end
 
