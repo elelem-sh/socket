@@ -5,7 +5,6 @@ require "socket"
 module Elelem
   class Sock
     OWNER_ONLY = 0o177
-    private_constant :OWNER_ONLY
 
     def self.run(path, args, **) = args.empty? ? serve(path, **) : tell(path, args.join(" "))
 
